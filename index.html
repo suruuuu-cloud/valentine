@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💖</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(135deg,#ff758c,#ff7eb3);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial, sans-serif;
+  overflow:hidden;
+}
+
+/* INTRO */
+#intro{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#ff4d6d,#ff8fab);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  color:white;
+  z-index:9999;
+  text-align:center;
+}
+#intro h1{font-size:26px;}
+#intro p{opacity:0.9;}
+#enterBtn{
+  margin-top:20px;
+  padding:10px 25px;
+  border:none;
+  border-radius:20px;
+  font-size:16px;
+  background:white;
+  color:#ff4d6d;
+  cursor:pointer;
+}
+
+/* MAIN CARD */
+.card{
+  background:white;
+  padding:22px;
+  border-radius:20px;
+  width:90%;
+  max-width:380px;
+  text-align:center;
+  box-shadow:0 12px 35px rgba(0,0,0,0.3);
+  display:none;
+  z-index:2;
+}
+
+button,input{
+  padding:10px 18px;
+  margin:6px;
+  border:none;
+  border-radius:20px;
+  font-size:15px;
+}
+button{cursor:pointer;}
+input{width:85%;border:1px solid #ccc;}
+
+#yes{background:#ff4d6d;color:white;}
+#no{background:#ddd;position:absolute;}
+
+/* EFFECTS */
+.heart{
+  position:fixed;
+  top:-10px;
+  font-size:22px;
+  animation:fall 3s linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(110vh);opacity:0;}
+}
+.firework{
+  position:fixed;
+  font-size:30px;
+  animation:boom 1s ease-out forwards;
+}
+@keyframes boom{
+  0%{transform:scale(0);}
+  100%{transform:scale(2);opacity:0;}
+}
+
+/* MEMORY GAME */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.tile{
+  background:#ffccd5;
+  padding:22px;
+  font-size:24px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.hidden{background:#ccc;color:transparent;}
+
+.letter{text-align:left;font-size:14px;line-height:1.6;}
+</style>
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- INTRO -->
+<div id="intro">
+  <h1 id="introText"></h1>
+  <p>💖 something special is waiting 💖</p>
+  <button id="enterBtn">Tap to continue 💕</button>
+</div>
+
+<!-- MAIN -->
+<div class="card" id="card">
+  <h2>Will you be my Valentine? 💖</h2>
+  <button id="yes" onclick="yesLove()">Yes 💕</button>
+  <button id="no" onclick="moveNo()">No 😢</button>
+  <hr>
+  <button onclick="quiz()">❓ How well do you know me?</button>
+  <button onclick="memory()">🧠 Memory Game</button>
+</div>
+
+<script>
+const music=document.getElementById("music");
+
+/* INTRO TEXT */
+const text="Hey... I made something for you 💕";
+let i=0;
+const typing=setInterval(()=>{
+  introText.innerHTML+=text[i];
+  i++;
+  if(i===text.length)clearInterval(typing);
+},80);
+
+/* INTRO HEARTS */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*window.innerWidth+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),3000);
+},300);
+
+/* ENTER */
+enterBtn.onclick=()=>{
+  intro.style.display="none";
+  card.style.display="block";
+  music.volume=0;
+  music.play();
+  let v=0;
+  const fade=setInterval(()=>{
+    v+=0.02;
+    music.volume=Math.min(v,1);
+    if(v>=1)clearInterval(fade);
+  },100);
+};
+
+/* NO BUTTON */
+function moveNo(){
+  no.style.left=Math.random()*(window.innerWidth-120)+"px";
+  no.style.top=Math.random()*(window.innerHeight-60)+"px";
+}
+
+/* YES */
+function yesLove(){
+  alert("You said YES 😭💖");
+  setInterval(heartRain,200);
+  setInterval(fireworks,400);
+}
+
+function heartRain(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*window.innerWidth+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),3000);
+}
+function fireworks(){
+  const f=document.createElement("div");
+  f.className="firework";
+  f.innerHTML="🎆";
+  f.style.left=Math.random()*window.innerWidth+"px";
+  f.style.top=Math.random()*window.innerHeight+"px";
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),1000);
+}
+
+/* QUIZ */
+function quiz(){
+  let score=0;
+  const q=[
+    ["Do I overthink? 🤯",true],
+    ["Am I a morning person? 🌞",false],
+    ["Would I reply fast to you? 💬",true],
+    ["Do I hide feelings well? 👀",false],
+    ["Do I get attached easily? 🥺",true],
+    ["Am I smiling now? 😊",true],
+    ["Quality time over gifts? ❤️",true],
+    ["Do I enjoy your attention? 😳",true],
+    ["Am I bad at pretending? 😌",false],
+    ["Would I say yes to you? 💕",true]
+  ];
+  for(let i of q){
+    if(confirm(i[0])===i[1])score++;
+  }
+  if(score>=7){askName();}
+  else alert(`Score ${score}/10 😏 Try again`);
+}
+
+function askName(){
+  card.innerHTML=`
+    <h3>Your name? 💖</h3>
+    <input id="nm" placeholder="Type here">
+    <br><br>
+    <button onclick="letter()">Unlock 💌</button>`;
+}
+
+function letter(){
+  const n=nm.value.trim();
+  if(!n)return alert("Don't leave it blank 😤");
+  card.innerHTML=`
+    <h3>💌 Secret Letter</h3>
+    <div class="letter">
+    Hey <b>${n}</b>,<br><br>
+    If you’re here, it means you really know me.
+    That alone makes my heart feel safe 🥺💖<br><br>
+    I may not say it often, but you matter to me,
+    more than you realize 🌷<br><br>
+    I’m really glad it’s <b>you</b> 💕<br><br>
+    — Me
+    </div>`;
+}
+
+/* MEMORY */
+function memory(){
+  card.innerHTML=`
+  <h3>Match the Hearts 💖</h3>
+  <div class="grid">
+    <div class="tile hidden">❤️</div>
+    <div class="tile hidden">💖</div>
+    <div class="tile hidden">❤️</div>
+    <div class="tile hidden">💘</div>
+    <div class="tile hidden">💖</div>
+    <div class="tile hidden">💘</div>
+  </div>`;
+  let first=null;
+  document.querySelectorAll(".tile").forEach(t=>{
+    t.onclick=()=>{
+      t.classList.remove("hidden");
+      if(!first)first=t;
+      else{
+        if(first.innerHTML!==t.innerHTML){
+          setTimeout(()=>{
+            first.classList.add("hidden");
+            t.classList.add("hidden");
+          },600);
+        }
+        first=null;
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>
