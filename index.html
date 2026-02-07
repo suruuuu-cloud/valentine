@@ -31,7 +31,6 @@ body{
   text-align:center;
 }
 #intro h1{font-size:26px;}
-#intro p{opacity:0.9;}
 #enterBtn{
   margin-top:20px;
   padding:10px 25px;
@@ -43,7 +42,7 @@ body{
   cursor:pointer;
 }
 
-/* MAIN CARD */
+/* CARD */
 .card{
   background:white;
   padding:22px;
@@ -63,13 +62,12 @@ button,input{
   border-radius:20px;
   font-size:15px;
 }
-button{cursor:pointer;}
 input{width:85%;border:1px solid #ccc;}
+button{cursor:pointer;}
 
 #yes{background:#ff4d6d;color:white;}
 #no{background:#ddd;position:absolute;}
 
-/* EFFECTS */
 .heart{
   position:fixed;
   top:-10px;
@@ -85,11 +83,9 @@ input{width:85%;border:1px solid #ccc;}
   animation:boom 1s ease-out forwards;
 }
 @keyframes boom{
-  0%{transform:scale(0);}
-  100%{transform:scale(2);opacity:0;}
+  to{transform:scale(2);opacity:0;}
 }
 
-/* MEMORY GAME */
 .grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
@@ -110,32 +106,38 @@ input{width:85%;border:1px solid #ccc;}
 
 <body>
 
-<!-- MUSIC -->
 <audio id="music" loop>
   <source src="music.mp3" type="audio/mpeg">
 </audio>
 
-<!-- INTRO -->
 <div id="intro">
   <h1 id="introText"></h1>
   <p>💖 something special is waiting 💖</p>
   <button id="enterBtn">Tap to continue 💕</button>
 </div>
 
-<!-- MAIN -->
 <div class="card" id="card">
   <h2>Will you be my Valentine? 💖</h2>
-  <button id="yes" onclick="yesLove()">Yes 💕</button>
-  <button id="no" onclick="moveNo()">No 😢</button>
+  <button id="yes">Yes 💕</button>
+  <button id="no">No 😢</button>
   <hr>
-  <button onclick="quiz()">❓ How well do you know me?</button>
-  <button onclick="memory()">🧠 Memory Game</button>
+  <button id="quizBtn">❓ How well do you know me?</button>
+  <button id="memoryBtn">🧠 Memory Game</button>
 </div>
 
 <script>
-const music=document.getElementById("music");
+/* ELEMENTS */
+const intro = document.getElementById("intro");
+const introText = document.getElementById("introText");
+const enterBtn = document.getElementById("enterBtn");
+const card = document.getElementById("card");
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const quizBtn = document.getElementById("quizBtn");
+const memoryBtn = document.getElementById("memoryBtn");
+const music = document.getElementById("music");
 
-/* INTRO TEXT */
+/* INTRO TYPING */
 const text="Hey... I made something for you 💕";
 let i=0;
 const typing=setInterval(()=>{
@@ -144,7 +146,7 @@ const typing=setInterval(()=>{
   if(i===text.length)clearInterval(typing);
 },80);
 
-/* INTRO HEARTS */
+/* HEARTS */
 setInterval(()=>{
   const h=document.createElement("div");
   h.className="heart";
@@ -169,38 +171,30 @@ enterBtn.onclick=()=>{
 };
 
 /* NO BUTTON */
-function moveNo(){
-  no.style.left=Math.random()*(window.innerWidth-120)+"px";
-  no.style.top=Math.random()*(window.innerHeight-60)+"px";
-}
+noBtn.onclick=()=>{
+  noBtn.style.left=Math.random()*(window.innerWidth-120)+"px";
+  noBtn.style.top=Math.random()*(window.innerHeight-60)+"px";
+};
 
 /* YES */
-function yesLove(){
+yesBtn.onclick=()=>{
   alert("You said YES 😭💖");
-  setInterval(heartRain,200);
-  setInterval(fireworks,400);
-}
+  setInterval(()=>make("❤️","heart"),200);
+  setInterval(()=>make("🎆","firework"),400);
+};
 
-function heartRain(){
-  const h=document.createElement("div");
-  h.className="heart";
-  h.innerHTML="❤️";
-  h.style.left=Math.random()*window.innerWidth+"px";
-  document.body.appendChild(h);
-  setTimeout(()=>h.remove(),3000);
-}
-function fireworks(){
-  const f=document.createElement("div");
-  f.className="firework";
-  f.innerHTML="🎆";
-  f.style.left=Math.random()*window.innerWidth+"px";
-  f.style.top=Math.random()*window.innerHeight+"px";
-  document.body.appendChild(f);
-  setTimeout(()=>f.remove(),1000);
+function make(e,c){
+  const d=document.createElement("div");
+  d.className=c;
+  d.innerHTML=e;
+  d.style.left=Math.random()*window.innerWidth+"px";
+  d.style.top=Math.random()*window.innerHeight+"px";
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3000);
 }
 
 /* QUIZ */
-function quiz(){
+quizBtn.onclick=()=>{
   let score=0;
   const q=[
     ["Do I overthink? 🤯",true],
@@ -214,39 +208,34 @@ function quiz(){
     ["Am I bad at pretending? 😌",false],
     ["Would I say yes to you? 💕",true]
   ];
-  for(let i of q){
-    if(confirm(i[0])===i[1])score++;
-  }
-  if(score>=7){askName();}
-  else alert(`Score ${score}/10 😏 Try again`);
-}
+  q.forEach(x=>{ if(confirm(x[0])===x[1])score++; });
+  score>=7 ? askName() : alert(`Score ${score}/10 😏 Try again`);
+};
 
 function askName(){
   card.innerHTML=`
     <h3>Your name? 💖</h3>
-    <input id="nm" placeholder="Type here">
+    <input id="nm">
     <br><br>
     <button onclick="letter()">Unlock 💌</button>`;
 }
 
 function letter(){
-  const n=nm.value.trim();
+  const n=document.getElementById("nm").value.trim();
   if(!n)return alert("Don't leave it blank 😤");
   card.innerHTML=`
     <h3>💌 Secret Letter</h3>
     <div class="letter">
     Hey <b>${n}</b>,<br><br>
-    If you’re here, it means you really know me.
-    That alone makes my heart feel safe 🥺💖<br><br>
-    I may not say it often, but you matter to me,
-    more than you realize 🌷<br><br>
+    You knowing me this well means everything 🥺💖<br><br>
+    I may not say it often, but you matter to me — a lot 🌷<br><br>
     I’m really glad it’s <b>you</b> 💕<br><br>
     — Me
     </div>`;
 }
 
 /* MEMORY */
-function memory(){
+memoryBtn.onclick=()=>{
   card.innerHTML=`
   <h3>Match the Hearts 💖</h3>
   <div class="grid">
@@ -271,9 +260,9 @@ function memory(){
         }
         first=null;
       }
-    }
+    };
   });
-}
+};
 </script>
 
 </body>
